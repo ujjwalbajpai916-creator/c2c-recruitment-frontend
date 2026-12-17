@@ -18,7 +18,7 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      DATABASE_URL: postgresql+psycopg2://postgres:postgres@postgres:5432/c2c_recruitment
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@postgres:5432/c2c_recruitment
       STORAGE_DIR: /app/storage
     ports:
       - "8000:8000"
