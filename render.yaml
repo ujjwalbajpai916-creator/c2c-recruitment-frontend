@@ -3,9 +3,11 @@ services:
     name: c2c-recruitment-automation
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     healthCheckPath: /api/health
     envVars:
+      - key: PORT
+        value: "8000"
       - key: APP_ENV
         value: production
       - key: DEBUG
@@ -23,4 +25,4 @@ services:
 
 databases:
   - name: c2c-recruitment-db
-    plan: starter
+    plan: free
