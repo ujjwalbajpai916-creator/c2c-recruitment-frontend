@@ -1,11 +1,14 @@
 """FastAPI application entrypoint."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-from app.config import get_settings
+from app.config import PROJECT_ROOT, get_settings
 from app.database import SessionLocal, init_db
 from app.models.user import User
 from app.repositories.settings_repo import SettingsRepository
@@ -88,3 +91,18 @@ app.include_router(followups.router)
 app.include_router(replies.router)
 app.include_router(analytics.router)
 app.include_router(settings_routes.router)
+
+FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
+if FRONTEND_DIST.exists() and (FRONTEND_DIST / "index.html").exists():
+    assets_dir = FRONTEND_DIST / "assets"
+    if assets_dir.exists():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="frontend-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str):
+        if full_path.startswith(("api/", "docs", "redoc", "openapi.json")):
+            raise HTTPException(status_code=404, detail="Not found")
+        candidate_file = (FRONTEND_DIST / full_path).resolve()
+        if full_path and FRONTEND_DIST.resolve() in candidate_file.parents and candidate_file.is_file():
+            return FileResponse(str(candidate_file))
+        return FileResponse(str(FRONTEND_DIST / "index.html"))

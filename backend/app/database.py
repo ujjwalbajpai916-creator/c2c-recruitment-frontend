@@ -12,9 +12,18 @@ class Base(DeclarativeBase):
     """Declarative base class for all ORM models."""
 
 
+def normalize_database_url(url: str) -> str:
+    """Ensure managed Postgres URLs use the installed psycopg v3 SQLAlchemy dialect."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
 def _build_engine(database_url: str | None = None):
     settings = get_settings()
-    url = database_url or settings.database_url
+    url = normalize_database_url(database_url or settings.database_url)
     connect_args = {}
     if url.startswith("sqlite"):
         connect_args = {"check_same_thread": False}
